@@ -1,13 +1,15 @@
 import json
 import os
 import re
+import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from rapor import rapor_olustur
 from sehirler import SEHIRLER
 from toplayici import haberleri_topla
-from veritabani import baglan
+from veritabani import baglan, tablo_olustur
 
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
 ALANLAR = ["baslik", "link", "kaynak", "tarih", "kategori", "sehir"]
@@ -115,7 +117,18 @@ class Sunucu(SimpleHTTPRequestHandler):
         self.wfile.write(govde)
 
 
+# Sunucu açıkken haberleri 15 dakikada bir yeniden toplar
+def otomatik_topla():
+    while True:
+        try:
+            haberleri_topla()
+        except Exception as hata:
+            print("Toplama hatası:", hata)
+        time.sleep(15 * 60)
+
+
 if __name__ == "__main__":
-    haberleri_topla()
+    tablo_olustur()
+    threading.Thread(target=otomatik_topla, daemon=True).start()
     print("Sunucu çalışıyor: http://localhost:8000")
     ThreadingHTTPServer(("localhost", 8000), Sunucu).serve_forever()
