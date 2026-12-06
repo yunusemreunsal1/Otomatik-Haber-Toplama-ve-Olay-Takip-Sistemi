@@ -1,4 +1,5 @@
 import re
+from difflib import SequenceMatcher
 
 from sehirler import SEHIRLER
 
@@ -39,3 +40,13 @@ def sehir_bul(baslik):
         if re.search(r"\b" + sehir + r"(?!\w)", baslik):
             return sehir
     return None
+
+
+# Farklı sitelerden gelen aynı haberi yakalamak için başlıkları karşılaştırır
+def benzer_var_mi(baslik, basliklar, oran=0.85):
+    baslik = kucult(baslik)
+    for diger in basliklar:
+        karsilastir = SequenceMatcher(None, baslik, kucult(diger))
+        if karsilastir.quick_ratio() >= oran and karsilastir.ratio() >= oran:
+            return True
+    return False
