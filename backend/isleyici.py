@@ -3,15 +3,48 @@ from difflib import SequenceMatcher
 
 from sehirler import SEHIRLER
 
-# Başlıkta geçen kelimelere göre haberin kategorisi belirlenecek
+# Başlıkta geçen kelimelere göre haberin kategorisi belirlenecek.
+# Sıra önemli: ilk eşleşen kategori seçilir ("orman yangını" doğa olsun diye doğa asayişten önce)
 KATEGORILER = {
-    "spor": ["maç", "gol", "lig", "takım", "teknik direktör", "transfer"],
-    "ekonomi": ["dolar", "euro", "faiz", "enflasyon", "borsa", "altın fiyat"],
-    "siyaset": ["meclis", "bakan", "seçim", "parti", "cumhurbaşkanı"],
-    "asayiş": ["kazası", "kazada", "yangın", "gözaltı", "operasyon", "saldırı"],
-    "doğa": ["deprem", "sel felaketi", "fırtına", "yağmur", "kar yağışı"],
-    "sağlık": ["hastane", "doktor", "salgın", "aşı", "hastalık"],
-    "teknoloji": ["yapay zeka", "telefon", "internet", "uygulama", "yazılım"],
+    "spor": [
+        "maç", "gol", "lig", "takım", "teknik direktör", "transfer", "futbol",
+        "basketbol", "voleybol", "galatasaray", "fenerbahçe", "beşiktaş",
+        "trabzonspor", "milli takım", "derbi", "şampiyon", "olimpiyat", "hakem",
+    ],
+    "ekonomi": [
+        "dolar", "euro", "faiz", "enflasyon", "borsa", "altın fiyat", "asgari ücret",
+        "emekli", "maaş", "vergi", "ihracat", "ithalat", "merkez bankası",
+        "ekonomi", "piyasa", "kredi", "akaryakıt", "benzin", "motorin", "tüik",
+    ],
+    "doğa": [
+        "deprem", "sel felaketi", "fırtına", "yağmur", "yağış", "kar yağışı", "sağanak",
+        "meteoroloji", "hava durumu", "orman yangını", "afad", "heyelan", "iklim",
+    ],
+    "sağlık": [
+        "hastane", "doktor", "salgın", "aşısı", "aşılama", "hastalık", "kanser",
+        "virüs", "grip", "ilaç", "tedavi", "ameliyat", "sağlık",
+    ],
+    "eğitim": [
+        "okul", "öğrenci", "öğretmen", "üniversite", "sınav", "yks", "lgs", "meb", "eğitim",
+    ],
+    "siyaset": [
+        "meclis", "tbmm", "bakan", "seçim", "parti", "cumhurbaşkanı", "erdoğan",
+        "milletvekili", "chp", "ak parti", "mhp", "belediye başkanı", "kanun teklifi",
+    ],
+    "asayiş": [
+        "kazası", "kazada", "kazaya", "yangın", "gözaltı", "operasyon", "saldırı",
+        "tutuklandı", "tutuklama", "cinayet", "öldürüldü", "silahlı", "uyuşturucu",
+        "polis", "jandarma", "yaralandı", "hayatını kaybetti", "dolandırıc", "soruşturma",
+        "yaralı", "çarptı", "ölü bulundu", "kurşun",
+    ],
+    "teknoloji": [
+        "yapay zeka", "telefon", "internet", "uygulama", "yazılım", "teknoloji",
+        "siber", "robot", "uzay", "uydu", "iphone",
+    ],
+    "dünya": [
+        "abd", "rusya", "ukrayna", "israil", "gazze", "avrupa", "çin", "iran",
+        "nato", "trump", "putin", "ingiltere", "almanya", "fransa",
+    ],
 }
 
 
