@@ -6,7 +6,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from isleyici import kucult
+from isleyici import KATEGORILER, kucult
 from rapor import rapor_olustur
 from sehirler import SEHIRLER
 from toplayici import haberleri_topla
@@ -42,6 +42,17 @@ def haberleri_getir(filtre):
         db.create_function("kucult", 1, kucult)
         satirlar = db.execute(sorgu, degerler).fetchall()
     return [dict(zip(ALANLAR, satir)) for satir in satirlar]
+
+
+# "istanbul" -> "İstanbul", "ığdır" -> "Iğdır"
+def buyuk_harfle(kelime):
+    ilk = {"i": "İ", "ı": "I"}.get(kelime[0], kelime[0].upper())
+    return ilk + kelime[1:]
+
+
+# Sayfadaki açılır menüler bu listelerle doldurulur
+def liste_verisi(degerler):
+    return [{"deger": deger, "ad": buyuk_harfle(deger)} for deger in degerler]
 
 
 # Haritada gösterilecek şehirler ve her şehirdeki haber sayısı
@@ -90,6 +101,10 @@ class Sunucu(SimpleHTTPRequestHandler):
         filtre = {anahtar: deger[0] for anahtar, deger in parse_qs(adres.query).items()}
         if adres.path == "/api/haberler":
             self.json_gonder(haberleri_getir(filtre))
+        elif adres.path == "/api/sehirler":
+            self.json_gonder(liste_verisi(SEHIRLER))
+        elif adres.path == "/api/kategoriler":
+            self.json_gonder(liste_verisi(list(KATEGORILER) + ["genel"]))
         elif adres.path == "/api/harita":
             self.json_gonder(harita_verisi())
         elif adres.path == "/api/istatistik":
