@@ -90,7 +90,8 @@ class Sunucu(SimpleHTTPRequestHandler):
             baslangic = filtre.get("baslangic") or "2000-01-01"
             bitis = filtre.get("bitis") or "2100-01-01"
             if not (TARIH.fullmatch(baslangic) and TARIH.fullmatch(bitis)):
-                self.send_error(400, "Tarih YYYY-AA-GG biçiminde olmalı")
+                # Durum satırında Türkçe karakter olamaz, açıklama sayfanın içinde
+                self.send_error(400, "Gecersiz tarih", "Tarih YYYY-AA-GG biçiminde olmalı")
                 return
             self.csv_gonder(rapor_olustur(baslangic, bitis), f"rapor_{baslangic}_{bitis}.csv")
         else:
