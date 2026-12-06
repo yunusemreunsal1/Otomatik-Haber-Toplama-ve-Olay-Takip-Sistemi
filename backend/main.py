@@ -6,6 +6,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from isleyici import kucult
 from rapor import rapor_olustur
 from sehirler import SEHIRLER
 from toplayici import haberleri_topla
@@ -31,9 +32,14 @@ def haberleri_getir(filtre):
     if filtre.get("bitis"):
         sorgu += " AND tarih <= ?"
         degerler.append(filtre["bitis"] + " 23:59")
+    if filtre.get("ara"):
+        # Büyük/küçük harf farkı olmasın diye iki taraf da Türkçe kurala göre küçültülür
+        sorgu += " AND instr(kucult(baslik), ?) > 0"
+        degerler.append(kucult(filtre["ara"].strip()))
     sorgu += " ORDER BY tarih DESC LIMIT 200"
 
     with baglan() as db:
+        db.create_function("kucult", 1, kucult)
         satirlar = db.execute(sorgu, degerler).fetchall()
     return [dict(zip(ALANLAR, satir)) for satir in satirlar]
 
