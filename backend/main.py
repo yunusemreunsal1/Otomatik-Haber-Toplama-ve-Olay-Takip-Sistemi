@@ -46,6 +46,30 @@ def harita_verisi():
     return sonuc
 
 
+def say(db, sutun):
+    satirlar = db.execute(
+        f"SELECT {sutun}, COUNT(*) FROM haberler GROUP BY {sutun} ORDER BY COUNT(*) DESC"
+    ).fetchall()
+    return {deger: sayi for deger, sayi in satirlar if deger}
+
+
+# Kategori, kaynak ve şehir dağılımı ile son 14 günün haber sayıları
+def istatistik_verisi():
+    with baglan() as db:
+        toplam = db.execute("SELECT COUNT(*) FROM haberler").fetchone()[0]
+        gunler = db.execute(
+            """SELECT substr(tarih, 1, 10) AS gun, COUNT(*) FROM haberler
+               WHERE tarih != '' GROUP BY gun ORDER BY gun DESC LIMIT 14"""
+        ).fetchall()
+        return {
+            "toplam": toplam,
+            "kategoriler": say(db, "kategori"),
+            "kaynaklar": say(db, "kaynak"),
+            "sehirler": say(db, "sehir"),
+            "gunler": dict(reversed(gunler)),
+        }
+
+
 class Sunucu(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=FRONTEND, **kwargs)
@@ -57,6 +81,8 @@ class Sunucu(SimpleHTTPRequestHandler):
             self.json_gonder(haberleri_getir(filtre))
         elif adres.path == "/api/harita":
             self.json_gonder(harita_verisi())
+        elif adres.path == "/api/istatistik":
+            self.json_gonder(istatistik_verisi())
         else:
             super().do_GET()
 
