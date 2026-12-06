@@ -3,6 +3,7 @@ import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from sehirler import SEHIRLER
 from toplayici import haberleri_topla
 from veritabani import baglan
 
@@ -32,15 +33,30 @@ def haberleri_getir(filtre):
     return [dict(zip(ALANLAR, satir)) for satir in satirlar]
 
 
+# Haritada gösterilecek şehirler ve her şehirdeki haber sayısı
+def harita_verisi():
+    with baglan() as db:
+        satirlar = db.execute(
+            "SELECT sehir, COUNT(*) FROM haberler WHERE sehir IS NOT NULL GROUP BY sehir"
+        ).fetchall()
+    sonuc = []
+    for sehir, sayi in satirlar:
+        enlem, boylam = SEHIRLER[sehir]
+        sonuc.append({"sehir": sehir, "sayi": sayi, "enlem": enlem, "boylam": boylam})
+    return sonuc
+
+
 class Sunucu(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=FRONTEND, **kwargs)
 
     def do_GET(self):
         adres = urlparse(self.path)
+        filtre = {anahtar: deger[0] for anahtar, deger in parse_qs(adres.query).items()}
         if adres.path == "/api/haberler":
-            filtre = {anahtar: deger[0] for anahtar, deger in parse_qs(adres.query).items()}
             self.json_gonder(haberleri_getir(filtre))
+        elif adres.path == "/api/harita":
+            self.json_gonder(harita_verisi())
         else:
             super().do_GET()
 
