@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İstatistikler - Haber Takip</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Haber Takip Sistemi</h1>
+        <nav>
+            <a href="index.html">Haberler</a>
+            <a href="harita.html">Harita</a>
+            <a href="istatistik.html" class="aktif">İstatistikler</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="ozet">
+            <div class="kutu">
+                <h2>Toplam Haber</h2>
+                <p id="toplam">-</p>
+            </div>
+            <div class="kutu">
+                <h2>Kaynak Sayısı</h2>
+                <p id="kaynak-sayisi">-</p>
+            </div>
+            <div class="kutu">
+                <h2>Konumu Bilinen</h2>
+                <p id="konumlu">-</p>
+            </div>
+        </div>
+
+        <div class="kutu">
+            <h2>Kategori Dağılımı</h2>
+            <div id="kategoriler"></div>
+        </div>
+
+        <div class="kutu">
+            <h2>Kaynaklara Göre</h2>
+            <div id="kaynaklar"></div>
+        </div>
+
+        <div class="kutu">
+            <h2>En Çok Haber Çıkan Şehirler</h2>
+            <div id="sehirler"></div>
+        </div>
+
+        <div class="kutu">
+            <h2>Günlük Haber Sayısı</h2>
+            <div id="gunler"></div>
+        </div>
+    </main>
+</body>
+</html>
