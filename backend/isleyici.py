@@ -32,9 +32,10 @@ def kategori_bul(baslik):
     return "genel"
 
 
+# "Ordu'da" eşleşir ama "ordusu" eşleşmez
 def sehir_bul(baslik):
     baslik = kucult(baslik)
     for sehir in SEHIRLER:
-        if kelime_var_mi(sehir, baslik):
+        if re.search(r"\b" + sehir + r"(?!\w)", baslik):
             return sehir
     return None
