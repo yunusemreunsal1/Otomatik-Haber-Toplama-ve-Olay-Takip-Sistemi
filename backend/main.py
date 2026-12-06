@@ -1,14 +1,17 @@
 import json
 import os
+import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from rapor import rapor_olustur
 from sehirler import SEHIRLER
 from toplayici import haberleri_topla
 from veritabani import baglan
 
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
 ALANLAR = ["baslik", "link", "kaynak", "tarih", "kategori", "sehir"]
+TARIH = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def haberleri_getir(filtre):
@@ -83,8 +86,24 @@ class Sunucu(SimpleHTTPRequestHandler):
             self.json_gonder(harita_verisi())
         elif adres.path == "/api/istatistik":
             self.json_gonder(istatistik_verisi())
+        elif adres.path == "/api/rapor":
+            baslangic = filtre.get("baslangic") or "2000-01-01"
+            bitis = filtre.get("bitis") or "2100-01-01"
+            if not (TARIH.fullmatch(baslangic) and TARIH.fullmatch(bitis)):
+                self.send_error(400, "Tarih YYYY-AA-GG biçiminde olmalı")
+                return
+            self.csv_gonder(rapor_olustur(baslangic, bitis), f"rapor_{baslangic}_{bitis}.csv")
         else:
             super().do_GET()
+
+    def csv_gonder(self, metin, dosya_adi):
+        govde = metin.encode("utf-8-sig")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/csv; charset=utf-8")
+        self.send_header("Content-Disposition", f'attachment; filename="{dosya_adi}"')
+        self.send_header("Content-Length", str(len(govde)))
+        self.end_headers()
+        self.wfile.write(govde)
 
     def json_gonder(self, veri):
         govde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
