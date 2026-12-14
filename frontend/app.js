@@ -48,6 +48,18 @@ form.addEventListener("submit", function (olay) {
     haberleriGetir();
 });
 
+// Seçilen tarih aralığının raporunu indirir, tarih seçilmediyse tüm haberler
+document.getElementById("rapor").addEventListener("click", function () {
+    const parametreler = new URLSearchParams();
+    if (form.baslangic.value) {
+        parametreler.set("baslangic", form.baslangic.value);
+    }
+    if (form.bitis.value) {
+        parametreler.set("bitis", form.bitis.value);
+    }
+    window.location.href = "/api/rapor?" + parametreler;
+});
+
 async function baslat() {
     await menuDoldur("kategori", "/api/kategoriler");
     await menuDoldur("sehir", "/api/sehirler");
