@@ -9,34 +9,23 @@
 <body>
     <header>
         <h1>Haber Takip Sistemi</h1>
+        <nav>
+            <a href="index.html" class="aktif">Haberler</a>
+            <a href="harita.html">Harita</a>
+            <a href="istatistik.html">İstatistikler</a>
+        </nav>
     </header>
 
     <main>
         <form id="filtre">
-            <select name="kategori">
+            <input type="search" name="ara" placeholder="Başlıkta ara...">
+
+            <select name="kategori" id="kategori">
                 <option value="">Tüm kategoriler</option>
-                <option value="genel">Genel</option>
-                <option value="spor">Spor</option>
-                <option value="ekonomi">Ekonomi</option>
-                <option value="siyaset">Siyaset</option>
-                <option value="asayiş">Asayiş</option>
-                <option value="doğa">Doğa</option>
-                <option value="sağlık">Sağlık</option>
-                <option value="teknoloji">Teknoloji</option>
             </select>
 
-            <select name="sehir">
+            <select name="sehir" id="sehir">
                 <option value="">Tüm şehirler</option>
-                <option value="istanbul">İstanbul</option>
-                <option value="ankara">Ankara</option>
-                <option value="izmir">İzmir</option>
-                <option value="bursa">Bursa</option>
-                <option value="antalya">Antalya</option>
-                <option value="adana">Adana</option>
-                <option value="konya">Konya</option>
-                <option value="gaziantep">Gaziantep</option>
-                <option value="trabzon">Trabzon</option>
-                <option value="erzurum">Erzurum</option>
             </select>
 
             <label>Başlangıç <input type="date" name="baslangic"></label>

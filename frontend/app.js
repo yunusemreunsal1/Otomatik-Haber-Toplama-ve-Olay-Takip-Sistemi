@@ -2,6 +2,20 @@ const form = document.getElementById("filtre");
 const liste = document.getElementById("liste");
 const sayac = document.getElementById("sayac");
 
+// Açılır menüyü sunucudan gelen listeyle doldurur
+async function menuDoldur(id, adres) {
+    const cevap = await fetch(adres);
+    const secenekler = await cevap.json();
+    const menu = document.getElementById(id);
+
+    for (const secenek of secenekler) {
+        const option = document.createElement("option");
+        option.value = secenek.deger;
+        option.textContent = secenek.ad;
+        menu.append(option);
+    }
+}
+
 async function haberleriGetir() {
     const parametreler = new URLSearchParams(new FormData(form));
     const cevap = await fetch("/api/haberler?" + parametreler);
@@ -34,4 +48,10 @@ form.addEventListener("submit", function (olay) {
     haberleriGetir();
 });
 
-haberleriGetir();
+async function baslat() {
+    await menuDoldur("kategori", "/api/kategoriler");
+    await menuDoldur("sehir", "/api/sehirler");
+    haberleriGetir();
+}
+
+baslat();
