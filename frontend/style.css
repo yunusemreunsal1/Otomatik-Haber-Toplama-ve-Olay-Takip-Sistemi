@@ -119,3 +119,40 @@ main {
 #liste small {
     color: #666;
 }
+
+.ozet p {
+    font-size: 28px;
+    font-weight: bold;
+    color: #b71c1c;
+    margin: 0;
+}
+
+.cubuk-satir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.cubuk-etiket {
+    width: 110px;
+    font-size: 14px;
+}
+
+.cubuk-alan {
+    flex: 1;
+    background: #eee;
+    border-radius: 4px;
+}
+
+.cubuk {
+    height: 18px;
+    background: #e53935;
+    border-radius: 4px;
+}
+
+.cubuk-deger {
+    width: 40px;
+    text-align: right;
+    font-size: 14px;
+}
