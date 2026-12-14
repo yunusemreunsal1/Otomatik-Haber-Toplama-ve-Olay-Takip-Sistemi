@@ -63,6 +63,13 @@ document.getElementById("rapor").addEventListener("click", function () {
 async function baslat() {
     await menuDoldur("kategori", "/api/kategoriler");
     await menuDoldur("sehir", "/api/sehirler");
+
+    // Haritadan "index.html?sehir=ankara" gibi gelindiyse o şehir seçili gelsin
+    const adresParametreleri = new URLSearchParams(window.location.search);
+    if (adresParametreleri.get("sehir")) {
+        form.sehir.value = adresParametreleri.get("sehir");
+    }
+
     haberleriGetir();
 }
 
