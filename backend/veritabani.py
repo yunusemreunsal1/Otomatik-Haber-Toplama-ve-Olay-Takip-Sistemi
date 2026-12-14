@@ -32,3 +32,10 @@ def haber_kaydet(haber):
             haber,
         )
         return sonuc.rowcount == 1
+
+
+# Benzer haber kontrolü için son eklenen başlıklar
+def son_basliklar(adet=300):
+    with baglan() as db:
+        satirlar = db.execute("SELECT baslik FROM haberler ORDER BY id DESC LIMIT ?", (adet,)).fetchall()
+    return [satir[0] for satir in satirlar]

@@ -25,3 +25,38 @@ Sistem belirlenen haber kaynaklarını düzenli olarak kontrol eder ve yeni habe
 Ardından haberler kategorilerine ve mümkün olduğunda konumlarına göre işlenir. Kullanıcı web arayüzü üzerinden haberleri filtreleyebilir, olayları harita üzerinde inceleyebilir ve haber verileri üzerinden oluşturulan istatistikleri görüntüleyebilir.
 
 Sistem ayrıca belirlenen tarih aralıklarındaki verileri analiz ederek haber yoğunluğu, kategori dağılımı ve bölgesel yoğunluk gibi bilgileri raporlayabilir.
+
+Kurulum ve Çalıştırma
+
+Projede harici bir kütüphane kullanılmamıştır, sadece Python 3 yeterlidir.
+
+    python backend/main.py
+
+Ardından tarayıcıda http://localhost:8000 adresi açılır. Sunucu açık kaldığı sürece haberler 15 dakikada bir otomatik olarak toplanır.
+
+Belirli bir tarih aralığı için rapor almak:
+
+    python backend/rapor.py 2026-12-01 2026-12-06
+
+Klasör Yapısı
+
+    backend/
+        main.py         web sunucusu ve API
+        toplayici.py    RSS kaynaklarından haber çekme
+        isleyici.py     kategori, şehir ve benzer haber tespiti
+        veritabani.py   SQLite veritabanı işlemleri
+        sehirler.py     81 il ve koordinatları
+        rapor.py        CSV rapor oluşturma
+    frontend/
+        index.html      haber listesi ve filtreler
+        harita.html     olay haritası
+        istatistik.html istatistikler
+
+API Adresleri
+
+    /api/haberler     haber listesi (kategori, sehir, baslangic, bitis, ara)
+    /api/sehirler     şehir listesi
+    /api/kategoriler  kategori listesi
+    /api/harita       şehirlere göre haber sayısı ve koordinatlar
+    /api/istatistik   kategori, kaynak, şehir ve günlük dağılım
+    /api/rapor        tarih aralığına göre CSV rapor (baslangic, bitis)

@@ -3,8 +3,8 @@ from datetime import datetime
 from email.utils import parsedate_to_datetime
 from urllib.request import Request, urlopen
 
-from isleyici import kategori_bul, sehir_bul
-from veritabani import haber_kaydet, tablo_olustur
+from isleyici import benzer_var_mi, kategori_bul, sehir_bul
+from veritabani import haber_kaydet, son_basliklar, tablo_olustur
 
 # Haberlerin çekileceği RSS kaynakları
 KAYNAKLAR = {
@@ -65,13 +65,21 @@ def rss_oku(kaynak, adres):
 
 def haberleri_topla():
     tablo_olustur()
+    basliklar = son_basliklar()
     for kaynak, adres in KAYNAKLAR.items():
         try:
             haberler = rss_oku(kaynak, adres)
         except Exception as hata:
             print(kaynak, "okunamadı:", hata)
             continue
-        yeni = sum(haber_kaydet(haber) for haber in haberler)
+
+        yeni = 0
+        for haber in haberler:
+            if benzer_var_mi(haber["baslik"], basliklar):
+                continue
+            if haber_kaydet(haber):
+                yeni += 1
+                basliklar.append(haber["baslik"])
         print(f"{kaynak}: {len(haberler)} haber, {yeni} yeni")
 
 
