@@ -38,6 +38,14 @@ Belirli bir tarih aralığı için rapor almak:
 
     python backend/rapor.py 2026-12-01 2026-12-06
 
+Testleri çalıştırmak:
+
+    python backend/test_isleyici.py
+
+Haber Kaynakları
+
+NTV, Hürriyet, CNN Türk, TRT Haber, Sözcü, Habertürk, Milliyet, Sabah ve BBC Türkçe RSS akışlarından haberler toplanır.
+
 Klasör Yapısı
 
     backend/
@@ -47,6 +55,7 @@ Klasör Yapısı
         veritabani.py   SQLite veritabanı işlemleri
         sehirler.py     81 il ve koordinatları
         rapor.py        CSV rapor oluşturma
+        test_isleyici.py testler
     frontend/
         index.html      haber listesi ve filtreler
         harita.html     olay haritası
@@ -54,9 +63,14 @@ Klasör Yapısı
 
 API Adresleri
 
-    /api/haberler     haber listesi (kategori, sehir, baslangic, bitis, ara)
+    /api/haberler     haber listesi, sayfa başına 50 haber
+                      (kategori, sehir, kaynak, baslangic, bitis, ara, sayfa)
+                      toplam haber sayısı X-Toplam başlığında döner
     /api/sehirler     şehir listesi
     /api/kategoriler  kategori listesi
+    /api/kaynaklar    kaynak listesi
     /api/harita       şehirlere göre haber sayısı ve koordinatlar
+                      (kategori, kaynak, baslangic, bitis)
+    /api/durum        son toplama zamanı ve toplam haber sayısı
     /api/istatistik   kategori, kaynak, şehir ve günlük dağılım
     /api/rapor        tarih aralığına göre CSV rapor (baslangic, bitis)
