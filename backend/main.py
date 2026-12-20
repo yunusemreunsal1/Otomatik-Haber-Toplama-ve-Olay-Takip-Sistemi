@@ -78,12 +78,13 @@ def liste_verisi(degerler):
     return [{"deger": deger, "ad": buyuk_harfle(deger)} for deger in degerler]
 
 
-# Haritada gösterilecek şehirler ve her şehirdeki haber sayısı
-def harita_verisi():
+# Haritada gösterilecek şehirler ve her şehirdeki haber sayısı (filtrelere göre)
+def harita_verisi(filtre):
+    kosul, degerler = filtre_kosullari(filtre)
+    sorgu = "SELECT sehir, COUNT(*) FROM haberler" + kosul + " AND sehir IS NOT NULL GROUP BY sehir"
     with baglan() as db:
-        satirlar = db.execute(
-            "SELECT sehir, COUNT(*) FROM haberler WHERE sehir IS NOT NULL GROUP BY sehir"
-        ).fetchall()
+        db.create_function("kucult", 1, kucult)
+        satirlar = db.execute(sorgu, degerler).fetchall()
     sonuc = []
     for sehir, sayi in satirlar:
         enlem, boylam = SEHIRLER[sehir]
@@ -132,7 +133,7 @@ class Sunucu(SimpleHTTPRequestHandler):
         elif adres.path == "/api/kategoriler":
             self.json_gonder(liste_verisi(list(KATEGORILER) + ["genel"]))
         elif adres.path == "/api/harita":
-            self.json_gonder(harita_verisi())
+            self.json_gonder(harita_verisi(filtre))
         elif adres.path == "/api/istatistik":
             self.json_gonder(istatistik_verisi())
         elif adres.path == "/api/rapor":
