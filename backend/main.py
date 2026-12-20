@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from isleyici import KATEGORILER, kucult
 from rapor import rapor_olustur
 from sehirler import SEHIRLER
-from toplayici import bilgileri_guncelle, haberleri_topla
+from toplayici import KAYNAKLAR, bilgileri_guncelle, haberleri_topla
 from veritabani import baglan, tablo_olustur
 
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
@@ -17,25 +17,30 @@ ALANLAR = ["baslik", "link", "kaynak", "tarih", "kategori", "sehir"]
 TARIH = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def haberleri_getir(filtre):
-    sorgu = "SELECT baslik, link, kaynak, tarih, kategori, sehir FROM haberler WHERE 1=1"
+# Haber listesi ve harita aynı filtreleri kullanır, WHERE kısmı burada hazırlanır
+def filtre_kosullari(filtre):
+    kosul = " WHERE 1=1"
     degerler = []
-    if filtre.get("kategori"):
-        sorgu += " AND kategori = ?"
-        degerler.append(filtre["kategori"])
-    if filtre.get("sehir"):
-        sorgu += " AND sehir = ?"
-        degerler.append(filtre["sehir"])
+    for alan in ["kategori", "sehir", "kaynak"]:
+        if filtre.get(alan):
+            kosul += f" AND {alan} = ?"
+            degerler.append(filtre[alan])
     if filtre.get("baslangic"):
-        sorgu += " AND tarih >= ?"
+        kosul += " AND tarih >= ?"
         degerler.append(filtre["baslangic"])
     if filtre.get("bitis"):
-        sorgu += " AND tarih <= ?"
+        kosul += " AND tarih <= ?"
         degerler.append(filtre["bitis"] + " 23:59")
     if filtre.get("ara"):
         # Büyük/küçük harf farkı olmasın diye iki taraf da Türkçe kurala göre küçültülür
-        sorgu += " AND instr(kucult(baslik), ?) > 0"
+        kosul += " AND instr(kucult(baslik), ?) > 0"
         degerler.append(kucult(filtre["ara"].strip()))
+    return kosul, degerler
+
+
+def haberleri_getir(filtre):
+    kosul, degerler = filtre_kosullari(filtre)
+    sorgu = "SELECT baslik, link, kaynak, tarih, kategori, sehir FROM haberler" + kosul
     sorgu += " ORDER BY tarih DESC LIMIT 200"
 
     with baglan() as db:
@@ -103,6 +108,8 @@ class Sunucu(SimpleHTTPRequestHandler):
             self.json_gonder(haberleri_getir(filtre))
         elif adres.path == "/api/sehirler":
             self.json_gonder(liste_verisi(SEHIRLER))
+        elif adres.path == "/api/kaynaklar":
+            self.json_gonder(liste_verisi(KAYNAKLAR))
         elif adres.path == "/api/kategoriler":
             self.json_gonder(liste_verisi(list(KATEGORILER) + ["genel"]))
         elif adres.path == "/api/harita":
