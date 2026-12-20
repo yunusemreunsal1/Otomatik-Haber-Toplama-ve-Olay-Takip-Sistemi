@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from isleyici import KATEGORILER, kucult
 from rapor import rapor_olustur
 from sehirler import SEHIRLER
-from toplayici import haberleri_topla
+from toplayici import bilgileri_guncelle, haberleri_topla
 from veritabani import baglan, tablo_olustur
 
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
@@ -150,6 +150,7 @@ def otomatik_topla():
 
 if __name__ == "__main__":
     tablo_olustur()
+    bilgileri_guncelle()
     threading.Thread(target=otomatik_topla, daemon=True).start()
     print("Sunucu çalışıyor: http://localhost:8000")
     ThreadingHTTPServer(("localhost", 8000), Sunucu).serve_forever()

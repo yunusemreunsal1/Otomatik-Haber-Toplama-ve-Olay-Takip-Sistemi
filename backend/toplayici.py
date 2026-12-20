@@ -4,7 +4,7 @@ from email.utils import parsedate_to_datetime
 from urllib.request import Request, urlopen
 
 from isleyici import benzer_var_mi, kategori_bul, sehir_bul
-from veritabani import haber_kaydet, son_basliklar, tablo_olustur
+from veritabani import baglan, haber_kaydet, son_basliklar, tablo_olustur
 
 # Haberlerin çekileceği RSS kaynakları
 KAYNAKLAR = {
@@ -89,6 +89,24 @@ def haberleri_topla():
                 yeni += 1
                 basliklar.append(haber["baslik"])
         print(f"{kaynak}: {len(haberler)} haber, {yeni} yeni")
+
+
+# Kategori kelimeleri veya şehir listesi değişince eski haberler de güncellensin diye
+# kayıtlı tüm haberlerin kategori ve şehir bilgisini yeniden hesaplar
+def bilgileri_guncelle():
+    with baglan() as db:
+        haberler = db.execute("SELECT id, baslik, kategori, sehir FROM haberler").fetchall()
+        degisen = 0
+        for id_, baslik, kategori, sehir in haberler:
+            yeni_kategori = kategori_bul(baslik)
+            yeni_sehir = sehir_bul(baslik)
+            if (yeni_kategori, yeni_sehir) != (kategori, sehir):
+                db.execute(
+                    "UPDATE haberler SET kategori = ?, sehir = ? WHERE id = ?",
+                    (yeni_kategori, yeni_sehir, id_),
+                )
+                degisen += 1
+    print(degisen, "haberin bilgisi güncellendi")
 
 
 if __name__ == "__main__":
