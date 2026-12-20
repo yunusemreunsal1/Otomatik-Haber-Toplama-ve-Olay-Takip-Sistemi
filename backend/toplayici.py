@@ -12,6 +12,11 @@ KAYNAKLAR = {
     "Hürriyet": "https://www.hurriyet.com.tr/rss/anasayfa",
     "CNN Türk": "https://www.cnnturk.com/feed/rss/all/news",
     "TRT Haber": "https://www.trthaber.com/manset_articles.rss",
+    "Sözcü": "https://www.sozcu.com.tr/feeds-rss-category-gundem",
+    "Habertürk": "https://www.haberturk.com/rss",
+    "Milliyet": "https://www.milliyet.com.tr/rss/rssnew/gundemrss.xml",
+    "Sabah": "https://www.sabah.com.tr/rss/anasayfa.xml",
+    "BBC Türkçe": "https://feeds.bbci.co.uk/turkce/rss.xml",
 }
 
 
@@ -51,6 +56,9 @@ def rss_oku(kaynak, adres):
     for item in kok.iter("item"):
         baslik = item.findtext("title", "").strip()
         link = item.findtext("link", "").strip()
+        # Milliyet gibi bazı kaynaklar linki atom:link etiketinde verir
+        if not link and item.find(ATOM + "link") is not None:
+            link = item.find(ATOM + "link").get("href", "")
         if baslik and link:
             haberler.append(haber_olustur(kaynak, baslik, link, item.findtext("pubDate", "").strip()))
 
