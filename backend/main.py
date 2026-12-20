@@ -15,6 +15,7 @@ from veritabani import baglan, tablo_olustur
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "frontend")
 ALANLAR = ["baslik", "link", "kaynak", "tarih", "kategori", "sehir"]
 TARIH = re.compile(r"\d{4}-\d{2}-\d{2}")
+SAYFA_BOYUTU = 50
 
 
 # Haber listesi ve harita aynı filtreleri kullanır, WHERE kısmı burada hazırlanır
@@ -38,15 +39,32 @@ def filtre_kosullari(filtre):
     return kosul, degerler
 
 
+# Sayfa numarası yanlış gelirse (harf, eksi sayı) 1. sayfa gösterilir
+def sayfa_numarasi(filtre):
+    try:
+        return max(1, int(filtre.get("sayfa", 1)))
+    except ValueError:
+        return 1
+
+
 def haberleri_getir(filtre):
     kosul, degerler = filtre_kosullari(filtre)
     sorgu = "SELECT baslik, link, kaynak, tarih, kategori, sehir FROM haberler" + kosul
-    sorgu += " ORDER BY tarih DESC LIMIT 200"
+    sorgu += " ORDER BY tarih DESC LIMIT ? OFFSET ?"
+    atla = (sayfa_numarasi(filtre) - 1) * SAYFA_BOYUTU
 
     with baglan() as db:
         db.create_function("kucult", 1, kucult)
-        satirlar = db.execute(sorgu, degerler).fetchall()
+        satirlar = db.execute(sorgu, degerler + [SAYFA_BOYUTU, atla]).fetchall()
     return [dict(zip(ALANLAR, satir)) for satir in satirlar]
+
+
+# Filtreye uyan toplam haber sayısı (sayfalamadan bağımsız)
+def haber_sayisi(filtre):
+    kosul, degerler = filtre_kosullari(filtre)
+    with baglan() as db:
+        db.create_function("kucult", 1, kucult)
+        return db.execute("SELECT COUNT(*) FROM haberler" + kosul, degerler).fetchone()[0]
 
 
 # "istanbul" -> "İstanbul", "ığdır" -> "Iğdır"
@@ -105,7 +123,8 @@ class Sunucu(SimpleHTTPRequestHandler):
         adres = urlparse(self.path)
         filtre = {anahtar: deger[0] for anahtar, deger in parse_qs(adres.query).items()}
         if adres.path == "/api/haberler":
-            self.json_gonder(haberleri_getir(filtre))
+            # Liste aynı kalsın diye toplam sayı ayrı bir başlıkta gönderilir
+            self.json_gonder(haberleri_getir(filtre), {"X-Toplam": str(haber_sayisi(filtre))})
         elif adres.path == "/api/sehirler":
             self.json_gonder(liste_verisi(SEHIRLER))
         elif adres.path == "/api/kaynaklar":
@@ -136,11 +155,13 @@ class Sunucu(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(govde)
 
-    def json_gonder(self, veri):
+    def json_gonder(self, veri, ek_basliklar={}):
         govde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(govde)))
+        for ad, deger in ek_basliklar.items():
+            self.send_header(ad, deger)
         self.end_headers()
         self.wfile.write(govde)
 
