@@ -123,6 +123,11 @@ class Sunucu(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=FRONTEND, **kwargs)
 
+    # Tarayıcı eski js/css dosyalarını önbellekten kullanmasın, her seferinde kontrol etsin
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def do_GET(self):
         adres = urlparse(self.path)
         filtre = {anahtar: deger[0] for anahtar, deger in parse_qs(adres.query).items()}
