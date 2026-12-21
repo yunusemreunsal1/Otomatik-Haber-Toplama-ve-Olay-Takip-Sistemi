@@ -1,6 +1,8 @@
 const form = document.getElementById("filtre");
 const liste = document.getElementById("liste");
 const sayac = document.getElementById("sayac");
+const dahaFazla = document.getElementById("daha-fazla");
+let sayfa = 1;
 
 // Açılır menüyü sunucudan gelen listeyle doldurur
 async function menuDoldur(id, adres) {
@@ -16,13 +18,21 @@ async function menuDoldur(id, adres) {
     }
 }
 
-async function haberleriGetir() {
+// yeniSayfa true ise liste temizlenmez, gelen haberler altına eklenir
+async function haberleriGetir(yeniSayfa) {
+    if (!yeniSayfa) {
+        sayfa = 1;
+        liste.innerHTML = "";
+    }
+
     const parametreler = new URLSearchParams(new FormData(form));
+    parametreler.set("sayfa", sayfa);
     const cevap = await fetch("/api/haberler?" + parametreler);
     const haberler = await cevap.json();
 
-    liste.innerHTML = "";
-    sayac.textContent = haberler.length + " haber bulundu";
+    // Sunucu filtreye uyan toplam haber sayısını X-Toplam başlığında gönderiyor
+    const toplam = Number(cevap.headers.get("X-Toplam"));
+    sayac.textContent = toplam + " haber bulundu";
 
     for (const haber of haberler) {
         const li = document.createElement("li");
@@ -41,11 +51,19 @@ async function haberleriGetir() {
         li.append(baslik, bilgi);
         liste.append(li);
     }
+
+    // Gösterilmeyen haber kaldıysa buton görünsün
+    dahaFazla.hidden = liste.children.length >= toplam;
 }
 
 form.addEventListener("submit", function (olay) {
     olay.preventDefault();
-    haberleriGetir();
+    haberleriGetir(false);
+});
+
+dahaFazla.addEventListener("click", function () {
+    sayfa++;
+    haberleriGetir(true);
 });
 
 // Seçilen tarih aralığının raporunu indirir, tarih seçilmediyse tüm haberler
@@ -63,6 +81,7 @@ document.getElementById("rapor").addEventListener("click", function () {
 async function baslat() {
     await menuDoldur("kategori", "/api/kategoriler");
     await menuDoldur("sehir", "/api/sehirler");
+    await menuDoldur("kaynak", "/api/kaynaklar");
 
     // Haritadan "index.html?sehir=ankara" gibi gelindiyse o şehir seçili gelsin
     const adresParametreleri = new URLSearchParams(window.location.search);
@@ -70,7 +89,7 @@ async function baslat() {
         form.sehir.value = adresParametreleri.get("sehir");
     }
 
-    haberleriGetir();
+    haberleriGetir(false);
 }
 
 baslat();
