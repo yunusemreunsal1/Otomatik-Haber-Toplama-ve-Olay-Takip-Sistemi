@@ -171,3 +171,10 @@ main {
 #daha-fazla[hidden] {
     display: none;
 }
+
+footer {
+    text-align: center;
+    color: #666;
+    font-size: 13px;
+    padding: 16px;
+}

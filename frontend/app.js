@@ -4,20 +4,6 @@ const sayac = document.getElementById("sayac");
 const dahaFazla = document.getElementById("daha-fazla");
 let sayfa = 1;
 
-// Açılır menüyü sunucudan gelen listeyle doldurur
-async function menuDoldur(id, adres) {
-    const cevap = await fetch(adres);
-    const secenekler = await cevap.json();
-    const menu = document.getElementById(id);
-
-    for (const secenek of secenekler) {
-        const option = document.createElement("option");
-        option.value = secenek.deger;
-        option.textContent = secenek.ad;
-        menu.append(option);
-    }
-}
-
 // yeniSayfa true ise liste temizlenmez, gelen haberler altına eklenir
 async function haberleriGetir(yeniSayfa) {
     if (!yeniSayfa) {
