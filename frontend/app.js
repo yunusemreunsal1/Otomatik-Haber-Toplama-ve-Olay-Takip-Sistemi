@@ -28,13 +28,19 @@ async function haberleriGetir(yeniSayfa) {
         baslik.target = "_blank";
         baslik.textContent = haber.baslik;
 
+        // Kategori renkli bir etiket olarak gösterilir, rengi style.css'te
+        const etiket = document.createElement("span");
+        etiket.className = "etiket";
+        etiket.dataset.kategori = haber.kategori;
+        etiket.textContent = haber.kategori;
+
         const bilgi = document.createElement("small");
-        bilgi.textContent = haber.kaynak + " | " + haber.tarih + " | " + haber.kategori;
+        bilgi.textContent = haber.kaynak + " | " + haber.tarih;
         if (haber.sehir) {
-            bilgi.textContent += " | " + haber.sehir;
+            bilgi.textContent += " | " + haber.sehir.charAt(0).toLocaleUpperCase("tr") + haber.sehir.slice(1);
         }
 
-        li.append(baslik, bilgi);
+        li.append(baslik, etiket, bilgi);
         liste.append(li);
     }
 

@@ -183,3 +183,53 @@ footer {
     font-size: 13px;
     padding: 16px;
 }
+
+.etiket {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-right: 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: white;
+    background: #757575;
+}
+
+.etiket[data-kategori="spor"] { background: #2e7d32; }
+.etiket[data-kategori="ekonomi"] { background: #f9a825; color: #222; }
+.etiket[data-kategori="siyaset"] { background: #1565c0; }
+.etiket[data-kategori="asayiş"] { background: #c62828; }
+.etiket[data-kategori="doğa"] { background: #00838f; }
+.etiket[data-kategori="sağlık"] { background: #ad1457; }
+.etiket[data-kategori="eğitim"] { background: #6a1b9a; }
+.etiket[data-kategori="teknoloji"] { background: #37474f; }
+.etiket[data-kategori="dünya"] { background: #4e342e; }
+
+/* Telefon ekranları için */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    nav a {
+        margin: 0 6px;
+    }
+
+    main {
+        padding: 10px;
+    }
+
+    #filtre,
+    .filtre {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #harita {
+        height: 380px;
+    }
+
+    .cubuk-etiket {
+        width: 80px;
+        font-size: 12px;
+    }
+}
