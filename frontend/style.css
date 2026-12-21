@@ -68,7 +68,8 @@ main {
     padding: 16px;
 }
 
-#filtre {
+#filtre,
+.filtre {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -80,11 +81,15 @@ main {
 
 #filtre select,
 #filtre input,
-#filtre button {
+#filtre button,
+.filtre select,
+.filtre input,
+.filtre button {
     padding: 6px;
 }
 
-#filtre button {
+#filtre button,
+.filtre button {
     background: #b71c1c;
     color: white;
     border: none;

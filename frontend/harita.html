@@ -21,6 +21,22 @@
         <div class="kutu">
             <h2>Olay Haritası</h2>
             <p>Haberlerde geçen şehirler harita üzerinde gösterilir. Daire ne kadar büyükse o şehirde o kadar çok haber var. Daireye tıklayınca o şehrin haberleri açılır.</p>
+            <form id="harita-filtre" class="filtre">
+                <select name="kategori" id="kategori">
+                    <option value="">Tüm kategoriler</option>
+                </select>
+
+                <select name="kaynak" id="kaynak">
+                    <option value="">Tüm kaynaklar</option>
+                </select>
+
+                <label>Başlangıç <input type="date" name="baslangic"></label>
+                <label>Bitiş <input type="date" name="bitis"></label>
+
+                <button type="submit">Haritada göster</button>
+            </form>
+
+            <p id="harita-ozet"></p>
             <div id="harita"></div>
         </div>
     </main>
