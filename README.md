@@ -1,12 +1,12 @@
-Otomatik Haber Toplama ve Olay Takip Sistemi
+# Otomatik Haber Toplama ve Olay Takip Sistemi
 
-Proje Amacı
+## Proje Amacı
 
 Haber kaynaklarından güncel verileri otomatik olarak toplayan, haberleri düzenleyip analiz eden ve önemli olayları kullanıcıya anlaşılır bir şekilde sunan Python tabanlı bir haber takip sistemi geliştirmek.
 
 Projenin temel amacı, farklı kaynaklardan gelen haber verilerinin manuel olarak takip edilmesi yerine bu sürecin otomatikleştirilmesi ve elde edilen veriler üzerinden anlamlı analizler oluşturulmasıdır.
 
- Temel Özellikler
+## Temel Özellikler
 
 - Farklı haber kaynaklarından otomatik veri toplanması.
 - Haber başlığı, kaynak, tarih, bağlantı ve ilgili diğer bilgilerin kaydedilmesi.
@@ -18,7 +18,29 @@ Projenin temel amacı, farklı kaynaklardan gelen haber verilerinin manuel olara
 - Belirli tarih aralıkları için otomatik raporlar hazırlanması.
 - Toplanan haberlerin, olayların ve analiz sonuçlarının web arayüzü üzerinden görüntülenebilmesi.
 
-Çalışma Mantığı
+## Ekran Görüntüleri
+
+### Haber Listesi
+
+Haberler kategori, şehir, kaynak ve tarihe göre filtrelenebilir, başlıkta arama yapılabilir.
+
+![Haber listesi](ekran_goruntuleri/anasayfa.png)
+
+### Olay Haritası
+
+Haberlerde geçen şehirler haritada gösterilir. Haber sayısı arttıkça daire büyür.
+
+![Olay haritası](ekran_goruntuleri/harita.png)
+
+### İstatistikler
+
+![İstatistikler](ekran_goruntuleri/istatistik.png)
+
+### Telefon Görünümü
+
+<img src="ekran_goruntuleri/telefon.png" alt="Telefon görünümü" width="300">
+
+## Çalışma Mantığı
 
 Sistem belirlenen haber kaynaklarını düzenli olarak kontrol eder ve yeni haberleri otomatik olarak toplar. Toplanan veriler temizlenerek standart bir yapıya dönüştürülür ve kayıt altına alınır.
 
@@ -26,9 +48,9 @@ Ardından haberler kategorilerine ve mümkün olduğunda konumlarına göre işl
 
 Sistem ayrıca belirlenen tarih aralıklarındaki verileri analiz ederek haber yoğunluğu, kategori dağılımı ve bölgesel yoğunluk gibi bilgileri raporlayabilir.
 
-Kurulum ve Çalıştırma
+## Kurulum ve Çalıştırma
 
-Projede harici bir kütüphane kullanılmamıştır, sadece Python 3 yeterlidir.
+Python tarafında harici bir kütüphane kullanılmamıştır, sadece Python 3 yeterlidir. Harita için Leaflet internet üzerinden yüklenir, bu yüzden harita sayfası internet bağlantısı ister.
 
     python backend/main.py
 
@@ -42,11 +64,11 @@ Testleri çalıştırmak:
 
     python backend/test_isleyici.py
 
-Haber Kaynakları
+## Haber Kaynakları
 
 NTV, Hürriyet, CNN Türk, TRT Haber, Sözcü, Habertürk, Milliyet, Sabah ve BBC Türkçe RSS akışlarından haberler toplanır.
 
-Klasör Yapısı
+## Klasör Yapısı
 
     backend/
         main.py         web sunucusu ve API
@@ -60,8 +82,14 @@ Klasör Yapısı
         index.html      haber listesi ve filtreler
         harita.html     olay haritası
         istatistik.html istatistikler
+        app.js          haber listesi, filtreler ve rapor indirme
+        harita.js       harita ve harita filtreleri
+        istatistik.js   istatistik grafikleri
+        ortak.js        sayfaların ortak fonksiyonları
+        style.css       sayfa tasarımı
+    ekran_goruntuleri/  README'deki ekran görüntüleri
 
-API Adresleri
+## API Adresleri
 
     /api/haberler     haber listesi, sayfa başına 50 haber
                       (kategori, sehir, kaynak, baslangic, bitis, ara, sayfa)
